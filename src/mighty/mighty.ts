@@ -154,8 +154,8 @@ export const mighty: TableGame<MightyView, MightyHand, Secret, typeof options> =
     if (t.stage === 'prepare' && action.type === 'prepare') {
       const buried = readList(action.bury, hand.cards, 3);
       const bid = readBid(t, action, v.best!.points);
-      // Another trump costs two more points.
-      if (bid.trump !== v.best!.trump && bid.points < Math.min(MAX, v.best!.points + 2))
+      // Another trump costs two more points, so it is out of reach from 19.
+      if (bid.trump !== v.best!.trump && bid.points < v.best!.points + 2)
         throw new Error('기루다를 바꾸려면 공약을 2 올려야 해요.');
       const friend = action.friend as Friend;
       if (friend?.kind === 'card') {

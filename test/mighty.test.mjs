@@ -70,3 +70,14 @@ test('the auction needs a higher bid and redeals when everybody passes', () => {
   for (let i = 0; i < 5; i++) passed.send(i, { type: 'pass' });
   assert.deepEqual([passed.view.round, passed.state.stage, passed.view.best], [1, 'bid', null]);
 });
+
+test('trump cannot change when the promise cannot rise by two', () => {
+  for (const points of [18, 19, 20]) {
+    const t = table(mighty, { options: { misdeal: false } }).start().send(0, { type: 'bid', points, trump: H });
+    for (const seat of [1, 2, 3, 4]) t.send(seat, { type: 'pass' });
+    const prepare = trump => t.send(0, { type: 'prepare', bury: t.hands[0].cards.slice(0, 3), points: 20, trump, friend: { kind: 'none' } });
+    if (points > 18) assert.throws(() => prepare(S));
+    prepare(points > 18 ? H : S);
+    assert.equal(t.state.stage, 'play');
+  }
+});
